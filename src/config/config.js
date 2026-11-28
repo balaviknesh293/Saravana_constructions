@@ -13,7 +13,7 @@ module.exports = {
   LOG_DIR: path.join(__dirname, '../../logs'),
   ADMIN_DEFAULT_USER: {
     username: process.env.ADMIN_USER || 'admin',
-    password: process.env.ADMIN_PASSWORD || 'AdminPassword@2026',
+    password: process.env.ADMIN_PASSWORD || 'ratty@610',
     fullName: 'Chief Site Administrator',
     email: 'admin@constructionsite.local',
     role: 'ADMIN'
