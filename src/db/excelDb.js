@@ -6,7 +6,7 @@ const { getSeedData } = require('./seedData');
 const logger = require('../utils/logger');
 
 const OBJECT_COLLECTIONS = new Set(['googleSheetConfig']);
-const REQUIRED_SEED_COLLECTIONS = new Set(['categories', 'purchases', 'users', 'maintenance', 'sites']);
+const REQUIRED_SEED_COLLECTIONS = new Set(['users', 'categories', 'sites']);
 
 function normalizeCellValue(val) {
   if (val === null || val === undefined) return null;
