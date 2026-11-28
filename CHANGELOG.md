@@ -9,3 +9,4 @@
 - `ks/vercel.json`, `ks/src/config/config.js`, `ks/src/utils/logger.js`, `ks/src/db/excelDb.js`, `ks/server.js`: Added Vercel serverless configuration and `/tmp` writable directory fallback so the app runs cleanly on Vercel without read-only filesystem errors.
 - `ks/src/middleware/auth.js`: Added stateless JWT fallback on Vercel serverless (`config.IS_VERCEL`) so authenticated requests across different serverless instances do not falsely trigger `SESSION_REVOKED`.
 - `ks/public/css/styles.css`: Fixed mobile (`<= 540px`) horizontal overflow on grid/chart/table cards and wrapped topbar actions so buttons never overlap on phone screens.
+- `ks/public/css/styles.css`, `ks/public/index.html`: Fixed `.modal-dialog > form` flex scrolling so `.modal-footer` submit buttons (e.g. Save Purchase) stay pinned and accessible on all mobile/desktop screen sizes, and prevented `grid-column: span 2` overflow on mobile.
