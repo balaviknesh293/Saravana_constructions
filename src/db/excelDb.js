@@ -73,6 +73,13 @@ class ExcelDatabase {
 
     const seed = getSeedData();
 
+    if (!fs.existsSync(this.excelPath) && config.BUNDLED_DATA_DIR && config.BUNDLED_DATA_DIR !== this.dataDir) {
+      const bundledExcel = path.join(config.BUNDLED_DATA_DIR, 'database.xlsx');
+      if (fs.existsSync(bundledExcel)) {
+        fs.copyFileSync(bundledExcel, this.excelPath);
+      }
+    }
+
     if (fs.existsSync(this.excelPath)) {
       try {
         await this._loadFromExcel(seed);

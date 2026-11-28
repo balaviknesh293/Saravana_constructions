@@ -1,9 +1,14 @@
 const fs = require('fs');
 const path = require('path');
+const config = require('../config/config');
 
-const LOG_DIR = path.join(__dirname, '../../logs');
-if (!fs.existsSync(LOG_DIR)) {
-  fs.mkdirSync(LOG_DIR, { recursive: true });
+const LOG_DIR = config.LOG_DIR;
+try {
+  if (!fs.existsSync(LOG_DIR)) {
+    fs.mkdirSync(LOG_DIR, { recursive: true });
+  }
+} catch (err) {
+  console.error('Could not create log directory:', err.message);
 }
 
 const ERROR_LOG = path.join(LOG_DIR, 'error.log');

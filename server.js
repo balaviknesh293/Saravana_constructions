@@ -72,7 +72,8 @@ app.use('/api/sites', siteRoutes);
 // 404 for unknown API endpoints
 app.use('/api', notFoundHandler);
 
-// Static Frontend Assets
+// Static Uploads & Frontend Assets
+app.use('/uploads', express.static(config.UPLOAD_DIR));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // SPA Fallback
