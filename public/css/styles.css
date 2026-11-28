@@ -374,7 +374,9 @@ textarea:focus-visible,
   display: flex;
   flex-direction: column;
   min-width: 0;
+  max-width: 100%;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 /* Top Content Header Bar */
@@ -385,11 +387,12 @@ textarea:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   position: sticky;
   top: 0;
   z-index: 40;
   backdrop-filter: blur(8px);
-  gap: 1rem;
+  gap: 0.75rem 1rem;
 }
 
 .topbar-left {
@@ -595,6 +598,12 @@ textarea:focus-visible,
   margin-bottom: 1.5rem;
 }
 
+.grid-two-col > *,
+.grid-kpi > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 @media (max-width: 1024px) {
   .grid-two-col {
     grid-template-columns: 1fr;
@@ -609,6 +618,8 @@ textarea:focus-visible,
   padding: 1.25rem;
   box-shadow: var(--shadow-sm);
   transition: var(--transition);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card:hover {
@@ -890,7 +901,7 @@ textarea.form-control {
 }
 
 .data-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-card);
 }
 
 .data-table tbody tr:last-child td {
@@ -1188,6 +1199,16 @@ textarea.form-control {
     display: none;
   }
 
+  .topbar-left {
+    flex: 1 1 100%;
+    align-items: flex-start;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
   .site-header-actions {
     width: 100%;
   }
@@ -1195,5 +1216,33 @@ textarea.form-control {
   .topbar-project-info .project-sub,
   .topbar-site-container .project-sub {
     white-space: normal;
+  }
+
+  .grid-kpi,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
+
+  .modal-dialog {
+    max-height: 92vh;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 1rem;
   }
 }
