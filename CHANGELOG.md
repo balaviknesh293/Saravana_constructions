@@ -7,3 +7,4 @@
 - `ks/src/db/seedData.js`, `ks/src/db/excelDb.js`: Removed all sample/test purchases, maintenance, milestones, and extra sample sites; reset `data/database.xlsx` and `RK_constructions` Google Sheet to a clean production-ready state.
 - `ks/src/config/config.js`, `ks/public/index.html`: Updated admin password to the new configured credential and removed hardcoded default password display from the login screen.
 - `ks/vercel.json`, `ks/src/config/config.js`, `ks/src/utils/logger.js`, `ks/src/db/excelDb.js`, `ks/server.js`: Added Vercel serverless configuration and `/tmp` writable directory fallback so the app runs cleanly on Vercel without read-only filesystem errors.
+- `ks/src/middleware/auth.js`: Added stateless JWT fallback on Vercel serverless (`config.IS_VERCEL`) so authenticated requests across different serverless instances do not falsely trigger `SESSION_REVOKED`.

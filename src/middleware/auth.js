@@ -53,7 +53,19 @@ function requireAdmin(req, res, next) {
 
     // Validate active session against database
     const sessions = db.getAll('sessions');
-    const session = sessions.find(s => s.id === sessionId);
+    let session = sessions.find(s => s.id === sessionId);
+
+    // On Vercel serverless, /tmp is not shared across instances; trust verified JWT if session isn't in local /tmp
+    if (!session && config.IS_VERCEL && decoded.userId) {
+      session = {
+        id: sessionId,
+        userId: decoded.userId,
+        username: decoded.username,
+        role: decoded.role,
+        expiresAt: decoded.exp ? new Date(decoded.exp * 1000).toISOString() : new Date(Date.now() + 86400000).toISOString(),
+        lastActiveAt: new Date().toISOString()
+      };
+    }
 
     if (!session) {
       return res.status(401).json({
