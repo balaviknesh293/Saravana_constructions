@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Production-ready, secure construction site management application for financial tracking, purchase logging, category customization, reporting and maintenance.">
+  <title>Saravana | Construction Site Management</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  
+  <!-- FontAwesome 6 (CDN with local graceful fallback) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Chart.js 4 (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Application Stylesheet -->
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <!-- ================= AUTHENTICATION VIEW ================= -->
+  <div id="authView">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-brand-icon" title="Lord Murugan's Sacred Vel">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="loginVelGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFBEB"/>
+                <stop offset="25%" stop-color="#FDE68A"/>
+                <stop offset="60%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+              <linearGradient id="loginVelShaft" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#92400E"/>
+                <stop offset="50%" stop-color="#FDE68A"/>
+                <stop offset="100%" stop-color="#78350F"/>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="38" r="28" fill="#F59E0B" fill-opacity="0.18"/>
+            <rect x="47.5" y="58" width="5" height="30" rx="1" fill="url(#loginVelShaft)" stroke="#78350F" stroke-width="0.75"/>
+            <polygon points="45,88 55,88 50,94" fill="#F59E0B" stroke="#78350F" stroke-width="0.75"/>
+            <rect x="45.5" y="57" width="9" height="2.5" rx="1" fill="#FEF08A" stroke="#78350F" stroke-width="0.75"/>
+            <path d="M 50,7 C 54,18 68,29 68,43 C 68,52 60,57 56,60 C 57.5,62 56.5,65 53.5,66 L 46.5,66 C 43.5,65 42.5,62 44,60 C 40,57 32,52 32,43 C 32,29 46,18 50,7 Z" fill="url(#loginVelGold)" stroke="#78350F" stroke-width="1.5" stroke-linejoin="round"/>
+            <line x1="50" y1="9" x2="50" y2="65" stroke="#FFFBEB" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+            <line x1="40" y1="36" x2="60" y2="36" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.95"/>
+            <line x1="38" y1="39.5" x2="62" y2="39.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.95"/>
+            <line x1="40" y1="43" x2="60" y2="43" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.95"/>
+            <circle cx="50" cy="39.5" r="2.2" fill="#DC2626"/>
+          </svg>
+        </div>
+        <h1>Saravana</h1>
+        <p>Site Management & Financial Control System</p>
+      </div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Admin Username</label>
+          <div style="position: relative;">
+            <input type="text" id="loginUsername" class="form-control" placeholder="Enter admin username" required autofocus autocomplete="username">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Master Password</label>
+          <div class="password-input-wrapper">
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+            <button type="button" id="btnToggleLoginPassword" class="password-toggle-btn" aria-label="Show password" aria-pressed="false" title="Show or hide password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-block btn-lg" style="margin-top: 1.5rem;">
+          <i class="fa-solid fa-lock"></i> Secure Admin Login
+        </button>
+      </form>
+
+      <div style="margin-top: 1.5rem; padding: 0.875rem; background: var(--bg-input); border-radius: var(--radius-sm); border: 1px dashed var(--border-color); font-size: 0.75rem; color: var(--text-muted);">
+        <div style="font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">
+          <i class="fa-solid fa-shield-halved"></i> Production Access Control:
+        </div>
+        Single-user Admin login with multi-device session tracking.<br>
+        <strong>Default Credentials:</strong> <code style="color: var(--secondary); font-weight: 600;">admin</code> / <code style="color: var(--secondary); font-weight: 600;">AdminPassword@2026</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP VIEW ================= -->
+  <div id="appView" style="display: none;">
+    
+    <!-- Mobile Sidebar Backdrop Overlay -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="app-sidebar" id="appSidebar">
+      <!-- Sidebar Brand Header -->
+      <div class="sidebar-brand">
+        <div class="brand-icon" title="Lord Murugan's Sacred Vel">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sideVelGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFFBEB"/>
+                <stop offset="25%" stop-color="#FDE68A"/>
+                <stop offset="60%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#B45309"/>
+              </linearGradient>
+              <linearGradient id="sideVelShaft" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#92400E"/>
+                <stop offset="50%" stop-color="#FDE68A"/>
+                <stop offset="100%" stop-color="#78350F"/>
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="38" r="28" fill="#F59E0B" fill-opacity="0.18"/>
+            <rect x="47.5" y="58" width="5" height="30" rx="1" fill="url(#sideVelShaft)" stroke="#78350F" stroke-width="0.75"/>
+            <polygon points="45,88 55,88 50,94" fill="#F59E0B" stroke="#78350F" stroke-width="0.75"/>
+            <rect x="45.5" y="57" width="9" height="2.5" rx="1" fill="#FEF08A" stroke="#78350F" stroke-width="0.75"/>
+            <path d="M 50,7 C 54,18 68,29 68,43 C 68,52 60,57 56,60 C 57.5,62 56.5,65 53.5,66 L 46.5,66 C 43.5,65 42.5,62 44,60 C 40,57 32,52 32,43 C 32,29 46,18 50,7 Z" fill="url(#sideVelGold)" stroke="#78350F" stroke-width="1.5" stroke-linejoin="round"/>
+            <line x1="50" y1="9" x2="50" y2="65" stroke="#FFFBEB" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+            <line x1="40" y1="36" x2="60" y2="36" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.95"/>
+            <line x1="38" y1="39.5" x2="62" y2="39.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.95"/>
+            <line x1="40" y1="43" x2="60" y2="43" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.95"/>
+            <circle cx="50" cy="39.5" r="2.2" fill="#DC2626"/>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <h1>Saravana</h1>
+          <div class="project-sub">Site Management System</div>
+        </div>
+        <button id="btnCloseSidebarMobile" class="sidebar-close-mobile" aria-label="Close navigation menu" title="Close Menu">&times;</button>
+      </div>
+
+      <!-- Scrollable Navigation Items -->
+      <div class="sidebar-scrollable">
+        <div class="sidebar-section-title">MANAGEMENT DASHBOARDS</div>
+        <nav class="sidebar-nav" role="tablist" aria-label="Management Dashboards">
+          <button class="nav-tab-btn active" data-tab="tab-overview" role="tab" aria-selected="true" aria-controls="tab-overview">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Overview & Reports</span>
+          </button>
+          <button class="nav-tab-btn" data-tab="tab-purchases" role="tab" aria-selected="false" aria-controls="tab-purchases">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Purchase Management</span>
+          </button>
+          <button class="nav-tab-btn" data-tab="tab-categories" role="tab" aria-selected="false" aria-controls="tab-categories">
+            <i class="fa-solid fa-tags"></i>
+            <span>Category Customization</span>
+          </button>
+          <button class="nav-tab-btn" data-tab="tab-export" role="tab" aria-selected="false" aria-controls="tab-export">
+            <i class="fa-solid fa-file-export"></i>
+            <span>Export & Analytics</span>
+          </button>
+          <button class="nav-tab-btn" data-tab="tab-maintenance" role="tab" aria-selected="false" aria-controls="tab-maintenance">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            <span>Maintenance & Services</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-section-title" style="margin-top: 1.5rem;">QUICK SHORTCUTS</div>
+        <div class="sidebar-nav">
+          <button class="sidebar-action-btn" id="sidebarBtnLogExpense">
+            <i class="fa-solid fa-plus-circle" style="color: var(--primary);"></i>
+            <span>Log Daily Purchase</span>
+          </button>
+          <button class="sidebar-action-btn" id="sidebarBtnSyncGS">
+            <i class="fa-solid fa-arrows-rotate" style="color: var(--success);"></i>
+            <span>Sync Google Sheet</span>
+          </button>
+          <button class="sidebar-action-btn" id="sidebarBtnManageSites">
+            <i class="fa-solid fa-city" style="color: var(--primary);"></i>
+            <span>Manage Sites</span>
+            <span id="sidebarSitesCountBadge" class="badge" style="background: var(--primary-light); color: var(--primary-hover); border: 1px solid rgba(217, 119, 6, 0.3); margin-left: auto;">3</span>
+          </button>
+        </div>
+
+        <div class="sidebar-section-title" style="margin-top: 1.5rem;">SECURITY & AUDIT</div>
+        <div class="sidebar-nav">
+          <button class="sidebar-action-btn" id="btnOpenSessionsModal">
+            <i class="fa-solid fa-mobile-screen" style="color: var(--info);"></i>
+            <span>Active Devices</span>
+            <span id="activeSessionsCountBadge" class="badge" style="background: var(--secondary); color: #fff; margin-left: auto;">1</span>
+          </button>
+          <button class="sidebar-action-btn" id="btnOpenLogsModal">
+            <i class="fa-solid fa-bug" style="color: var(--warning);"></i>
+            <span>Diagnostic Logs</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sidebar Storage & User Profile Footer -->
+      <div class="sidebar-footer">
+        <div style="padding: 0.65rem 0.75rem; margin-bottom: 0.75rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 12px; font-size: 0.75rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
+            <span style="font-weight: 600; color: var(--text-main);">Storage</span>
+            <span style="font-size: 0.65rem; color: var(--success); font-weight: 700;">Excel XLSX</span>
+          </div>
+          <div style="font-size: 0.6875rem; color: var(--text-dim);">Auto-synced on every entry</div>
+        </div>
+        <div class="sidebar-user-box">
+          <div class="user-avatar">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="user-details" style="min-width: 0;">
+            <div class="user-name" id="adminNameDisplay">Admin</div>
+            <div class="user-role">Chief Administrator</div>
+          </div>
+        </div>
+        <div class="sidebar-user-actions">
+          <button id="btnAdminProfile" class="btn btn-secondary btn-sm" title="Security & Password Settings" style="flex: 1;">
+            <i class="fa-solid fa-key"></i> Password
+          </button>
+          <button id="btnLogout" class="btn btn-danger btn-sm" aria-label="Log Out" title="Log Out">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTENT AREA -->
+    <div class="app-content-wrapper">
+      
+      <!-- Top Content Header Bar -->
+      <header class="content-topbar">
+        <div class="topbar-left">
+          <button id="btnToggleSidebarMobile" class="sidebar-mobile-toggle" aria-label="Toggle Navigation Menu" title="Toggle Navigation Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-site-container">
+            <div class="site-header-line">
+              <span class="site-badge-icon" title="Active Construction Site">
+                <i class="fa-solid fa-city"></i>
+              </span>
+              <div class="site-select-wrapper">
+                <select id="activeSiteSelect" class="site-select-dropdown" aria-label="Active Construction Site" title="Switch Active Construction Site">
+                  <option value="site-1">Saravana Skyline Heights - Tower B</option>
+                  <option value="site-2">Saravana Commercial Complex</option>
+                  <option value="site-3">Saravana Green Meadows Luxury Villas</option>
+                  <option value="all">-- All Construction Sites (Consolidated View) --</option>
+                </select>
+              </div>
+              <div class="site-header-actions">
+                <button type="button" id="btnOpenAddSiteModal" class="btn btn-secondary btn-xs" title="Add New Construction Site">
+                  <i class="fa-solid fa-plus"></i> New Site
+                </button>
+                <button type="button" id="btnOpenEditSiteModal" class="btn btn-secondary btn-xs" title="Edit Site Name & Address">
+                  <i class="fa-solid fa-pen-to-square"></i> Edit
+                </button>
+              </div>
+            </div>
+            <div class="project-sub" id="topProjectSub">
+              <i class="fa-solid fa-location-dot" style="color: var(--primary); margin-right: 4px;"></i>
+              <span id="topSiteAddress">Plot 42, Metro Expressway Junction, Phase 2, Chennai</span>
+              <span class="site-code-divider" style="margin: 0 6px; color: var(--border-light);">|</span>
+              <span id="topSiteCode">Project Code: SRV-TWR-B-2026</span>
+              <span id="topSiteManagerBadge" class="badge" style="margin-left: 8px; background: rgba(2, 132, 199, 0.1); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.25); font-size: 0.6875rem;"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="live-badge">
+            <span class="live-pulse"></span>
+            <span id="headerClock">--:--:--</span>
+          </div>
+
+          <button id="btnOpenExpenseModal" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-plus-circle"></i> Log Expense
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="main-wrapper">
+
+        <!-- ================= DASHBOARD 1: OVERVIEW & REPORTS ================= -->
+        <section id="tab-overview" class="dashboard-pane active">
+        
+        <!-- Daily & Monthly Financial Reports KPI Row -->
+        <div class="grid-kpi">
+          <div class="kpi-card" style="border-top: 3px solid var(--primary);">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Today's Purchases</span>
+              <div class="kpi-icon-box" style="background: var(--primary-light); color: var(--primary);">
+                <i class="fa-solid fa-calendar-day"></i>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiTodayTotal">₹ 0</div>
+            <div class="kpi-footer">
+              <span id="kpiTodayCount">0 transactions today</span>
+              <span>GPay: <b id="kpiTodayGPay">₹0</b> | Cash: <b id="kpiTodayCash">₹0</b></span>
+            </div>
+          </div>
+
+          <div class="kpi-card" style="border-top: 3px solid var(--secondary);">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Monthly Expenditure</span>
+              <div class="kpi-icon-box" style="background: var(--secondary-light); color: var(--secondary);">
+                <i class="fa-solid fa-calendar-days"></i>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiMonthTotal">₹ 0</div>
+            <div class="kpi-footer">
+              <span>Budget: <b id="kpiMonthBudget">₹ 0</b></span>
+              <span id="kpiMonthBudgetPercent" style="font-weight: 700;">0% used</span>
+            </div>
+          </div>
+
+          <div class="kpi-card" style="border-top: 3px solid var(--info);">
+            <div class="kpi-card-top">
+              <span class="kpi-label">GPay Digital Spend</span>
+              <div class="kpi-icon-box" style="background: rgba(2, 132, 199, 0.12); color: var(--info);">
+                <i class="fa-solid fa-mobile-screen"></i>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiMonthGPay" style="color: var(--info);">₹ 0</div>
+            <div class="kpi-footer">
+              <span>Online GPay this month</span>
+              <span id="kpiMonthGPayCount">0 transactions</span>
+            </div>
+          </div>
+
+          <div class="kpi-card" style="border-top: 3px solid #4ade80;">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Cash Physical Outflow</span>
+              <div class="kpi-icon-box" style="background: rgba(74, 222, 128, 0.15); color: #4ade80;">
+                <i class="fa-solid fa-money-bill-wave"></i>
+              </div>
+            </div>
+            <div class="kpi-value" id="kpiMonthCash" style="color: #4ade80;">₹ 0</div>
+            <div class="kpi-footer">
+              <span>Cash reserves spent this month</span>
+              <span id="kpiMonthCashCount">0 transactions</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts & Operational Reports -->
+        <div class="grid-two-col">
+          <!-- Daily Expense Trend Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-chart-simple"></i> Daily Financial Trend (Last 7 Days)</div>
+                <div class="card-subtitle">Daily expenditure breakdown across site operations</div>
+              </div>
+            </div>
+            <div style="height: 280px; position: relative;">
+              <canvas id="dailyTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Category Breakdown Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-chart-pie"></i> Monthly Expense Distribution</div>
+                <div class="card-subtitle">Spend by construction category</div>
+              </div>
+            </div>
+            <div style="height: 280px; position: relative;">
+              <canvas id="categoryDistributionChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Purchases & Machinery Alerts -->
+        <div class="grid-two-col">
+          <!-- Recent Purchases Feed Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-receipt"></i> Recent Site Purchases & Expense Feed</div>
+                <div class="card-subtitle">Latest procurement vouchers logged across site operations</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('tab-purchases')">
+                View All Purchases <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Vendor Name</th>
+                    <th>Category</th>
+                    <th>Payment Mode</th>
+                    <th>Amount (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="recentPurchasesTableBody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Site Operational Brief & Alerts -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><i class="fa-solid fa-cloud-sun"></i> Site Conditions & Machinery Alert</div>
+                <div class="card-subtitle">Daily briefing and urgent equipment servicing</div>
+              </div>
+            </div>
+
+            <div style="background: var(--bg-card); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+              <div style="font-weight: 700; color: var(--primary); margin-bottom: 0.35rem;">
+                <i class="fa-solid fa-tower-observation"></i> Site Atmosphere & Shift
+              </div>
+              <div id="siteWeatherInfo" style="font-size: 0.875rem; color: var(--text-muted);">
+                Clear skies (29°C) • Optimal for concrete pouring • Day Shift Active (07:00 - 18:00)
+              </div>
+            </div>
+
+            <div style="font-weight: 700; font-size: 0.875rem; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-triangle-exclamation" style="color: var(--danger);"></i> Machinery Servicing Alerts:
+            </div>
+            <div id="urgentMaintenanceList">
+              <!-- Dynamically loaded -->
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+              <button class="btn btn-primary btn-block" onclick="document.getElementById('btnOpenExpenseModal').click()">
+                <i class="fa-solid fa-plus-circle"></i> Log New Purchase Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= DASHBOARD 2: PURCHASE MANAGEMENT ================= -->
+      <section id="tab-purchases" class="dashboard-pane">
+        
+        <!-- Action & Filter Bar -->
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div>
+              <h2 style="font-size: 1.25rem; font-weight: 700;">Purchase & Daily Expense Management</h2>
+              <p style="font-size: 0.8125rem; color: var(--text-muted);">Log and audit vendor purchases, payment methods (GPay / Cash), and invoice receipts</p>
+            </div>
+            <button id="btnNewPurchaseInline" class="btn btn-primary">
+              <i class="fa-solid fa-plus-circle"></i> Log Daily Purchase
+            </button>
+          </div>
+
+          <!-- Filter Controls -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+            <div>
+              <label class="form-label">Search Keyword</label>
+              <input type="text" id="purchaseSearchInput" class="form-control" placeholder="Vendor, invoice, notes...">
+            </div>
+
+            <div>
+              <label class="form-label">Construction Site</label>
+              <select id="purchaseSiteFilter" class="form-control">
+                <option value="">All Sites</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Category</label>
+              <select id="purchaseCategoryFilter" class="form-control">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Payment Method</label>
+              <select id="purchaseMethodFilter" class="form-control">
+                <option value="">All (GPay & Cash)</option>
+                <option value="GPay">GPay (Digital)</option>
+                <option value="Cash">Cash (Physical)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Start Date</label>
+              <input type="date" id="purchaseStartDateFilter" class="form-control">
+            </div>
+
+            <div>
+              <label class="form-label">End Date</label>
+              <input type="date" id="purchaseEndDateFilter" class="form-control">
+            </div>
+
+            <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+              <button id="btnApplyPurchaseFilters" class="btn btn-secondary" style="flex: 1;">
+                <i class="fa-solid fa-filter"></i> Filter
+              </button>
+              <button id="btnResetPurchaseFilters" class="btn btn-secondary" title="Reset Filters">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Summary Bar -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin-bottom: 0.75rem; font-size: 0.875rem;">
+          <div>
+            Showing: <strong id="filterResultCount">0</strong> records | Total Filtered Spend: <strong id="filterResultTotal" style="color: var(--primary);">₹ 0</strong>
+          </div>
+          <div>
+            GPay: <strong id="filterResultGPay" style="color: var(--info);">₹ 0</strong> | Cash: <strong id="filterResultCash" style="color: var(--success);">₹ 0</strong>
+          </div>
+        </div>
+
+        <!-- Purchases Table -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Site</th>
+                <th>Voucher / Invoice</th>
+                <th>Vendor Name</th>
+                <th>Category</th>
+                <th>Payment Mode</th>
+                <th>Payer Details</th>
+                <th>Amount (₹)</th>
+                <th>Notes</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="purchasesTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; padding: 0.5rem 0;">
+          <div style="font-size: 0.8125rem; color: var(--text-muted);" id="paginationInfo">
+            Page 1 of 1
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btnPrevPage" class="btn btn-secondary btn-sm" disabled><i class="fa-solid fa-chevron-left"></i> Prev</button>
+            <button id="btnNextPage" class="btn btn-secondary btn-sm" disabled>Next <i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= DASHBOARD 3: CATEGORY CUSTOMIZATION ================= -->
+      <section id="tab-categories" class="dashboard-pane">
+        
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div>
+              <h2 style="font-size: 1.25rem; font-weight: 700;">Expense Category Customization</h2>
+              <p style="font-size: 0.8125rem; color: var(--text-muted);">
+                Manually add, customize, budget-cap, and manage construction expense categories with integrity safeguards
+              </p>
+            </div>
+            <button id="btnOpenAddCategoryModal" class="btn btn-primary">
+              <i class="fa-solid fa-plus-circle"></i> Add Custom Category
+            </button>
+          </div>
+        </div>
+
+        <!-- Categories Grid -->
+        <div class="category-grid" id="categoriesContainer">
+          <!-- Dynamically populated category cards -->
+        </div>
+
+      </section>
+
+      <!-- ================= DASHBOARD 4: EXPORT & ANALYTICS ================= -->
+      <section id="tab-export" class="dashboard-pane">
+        
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div>
+              <h2 style="font-size: 1.25rem; font-weight: 700;">Export & Analytics Engine</h2>
+              <p style="font-size: 0.8125rem; color: var(--text-muted);">
+                Interactive calendar range selection with official Excel, Word, and PDF report downloads
+              </p>
+            </div>
+
+            <!-- Export Buttons -->
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <button id="btnExportExcel" class="btn btn-success">
+                <i class="fa-solid fa-file-excel"></i> Export Excel (.xlsx)
+              </button>
+              <button id="btnExportWord" class="btn btn-secondary" style="background: #2563eb; color: #fff; border-color: #1d4ed8;">
+                <i class="fa-solid fa-file-word"></i> Export Word (.docx)
+              </button>
+              <button id="btnExportPdf" class="btn btn-danger">
+                <i class="fa-solid fa-file-pdf"></i> Export PDF (.pdf)
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Date Calendar Range Selector -->
+          <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm date-preset-btn" data-preset="today">Today</button>
+              <button class="btn btn-secondary btn-sm date-preset-btn" data-preset="week">This Week</button>
+              <button class="btn btn-secondary btn-sm date-preset-btn active" data-preset="month">This Month</button>
+              <button class="btn btn-secondary btn-sm date-preset-btn" data-preset="last30">Last 30 Days</button>
+              <button class="btn btn-secondary btn-sm date-preset-btn" data-preset="all">All Time</button>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin-left: auto;">
+              <label class="form-label" style="margin-bottom: 0;">Date Range:</label>
+              <input type="date" id="exportStartDate" class="form-control" style="width: auto;">
+              <span style="color: var(--text-muted);">to</span>
+              <input type="date" id="exportEndDate" class="form-control" style="width: auto;">
+              <button id="btnRefreshAnalytics" class="btn btn-secondary btn-sm">
+                <i class="fa-solid fa-rotate"></i> Apply
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Period Summary Cards -->
+        <div class="grid-kpi">
+          <div class="kpi-card">
+            <span class="kpi-label">Selected Period Spend</span>
+            <div class="kpi-value" id="analyticsTotalSpend">₹ 0</div>
+            <div class="kpi-footer">
+              <span id="analyticsTxnCount">0 Entries</span>
+              <span id="analyticsAvgDaily">Avg: ₹ 0 / day</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">GPay Digital Payments</span>
+            <div class="kpi-value" id="analyticsGPayTotal" style="color: #38bdf8;">₹ 0</div>
+            <div class="kpi-footer">
+              <span id="analyticsGPayRatio">0% of period total</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Cash Transactions</span>
+            <div class="kpi-value" id="analyticsCashTotal" style="color: #4ade80;">₹ 0</div>
+            <div class="kpi-footer">
+              <span id="analyticsCashRatio">0% of period total</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Visuals Grid -->
+        <div class="grid-two-col">
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 1rem;"><i class="fa-solid fa-chart-area"></i> Spending Timeline in Period</div>
+            <div style="height: 280px; position: relative;">
+              <canvas id="analyticsTimelineChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom: 1rem;"><i class="fa-solid fa-building-user"></i> Top Vendors by Expenditure</div>
+            <div id="topVendorsList" style="display: flex; flex-direction: column; gap: 0.75rem;">
+              <!-- Dynamically loaded -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= DASHBOARD 5: MAINTENANCE & SERVICES ================= -->
+      <section id="tab-maintenance" class="dashboard-pane">
+        
+        <!-- Google Sheet Integration Header Card -->
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid #10b981;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700;">Equipment Maintenance & Service Registry</h2>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);">
+                  <i class="fa-solid fa-shield-check"></i> Admin Access
+                </span>
+              </div>
+              <p style="font-size: 0.8125rem; color: var(--text-muted);">
+                Full administrative maintenance control with two-way Google Sheet inventory link & synchronization
+              </p>
+            </div>
+
+            <!-- Google Sheet Actions -->
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+              <button id="btnSyncGoogleSheet" class="btn btn-success">
+                <i class="fa-solid fa-arrows-rotate"></i> Sync with Google Sheet
+              </button>
+              <button id="btnOpenSheetUrlModal" class="btn btn-secondary">
+                <i class="fa-brands fa-google-drive"></i> Configure Sheet Link
+              </button>
+              <button id="btnExportServiceCsv" class="btn btn-secondary">
+                <i class="fa-solid fa-file-csv"></i> Download CSV Template
+              </button>
+              <button id="btnOpenAddMaintenanceModal" class="btn btn-primary">
+                <i class="fa-solid fa-plus-circle"></i> Add Machinery Service
+              </button>
+            </div>
+          </div>
+
+          <!-- Google Sheet Sync Status Bar -->
+          <div style="margin-top: 1rem; padding: 0.75rem 1rem; background: var(--bg-card); border-radius: var(--radius-sm); font-size: 0.8125rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
+            <div>
+              <i class="fa-solid fa-link" style="color: var(--success);"></i> <strong>Google Sheet Status:</strong>
+              <span id="gsStatusDisplay">Ready / Standby</span>
+            </div>
+            <div>
+              <strong>Last Synced:</strong> <span id="gsLastSyncTimeDisplay">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maintenance KPI row -->
+        <div class="grid-kpi">
+          <div class="kpi-card">
+            <span class="kpi-label">Registered Machinery</span>
+            <div class="kpi-value" id="maintKpiTotal">0 Units</div>
+            <div class="kpi-footer">
+              <span>Cost to Date: <b id="maintKpiTotalCost">₹ 0</b></span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Scheduled / Pending</span>
+            <div class="kpi-value" id="maintKpiScheduled" style="color: #60a5fa;">0</div>
+            <div class="kpi-footer">
+              <span>Upcoming routine services</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">In Workshop / In Progress</span>
+            <div class="kpi-value" id="maintKpiInProgress" style="color: #fbbf24;">0</div>
+            <div class="kpi-footer">
+              <span>Active repair sessions</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <span class="kpi-label">Overdue Service Alerts</span>
+            <div class="kpi-value" id="maintKpiOverdue" style="color: #f87171;">0</div>
+            <div class="kpi-footer">
+              <span>Requires immediate inspection</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Maintenance Filters & Table -->
+        <div class="card" style="margin-bottom: 1rem;">
+          <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-secondary btn-sm maint-filter-btn active" data-status="All">All Machinery</button>
+              <button class="btn btn-secondary btn-sm maint-filter-btn" data-status="Scheduled">Scheduled</button>
+              <button class="btn btn-secondary btn-sm maint-filter-btn" data-status="In Progress">In Progress</button>
+              <button class="btn btn-secondary btn-sm maint-filter-btn" data-status="Overdue">Overdue</button>
+              <button class="btn btn-secondary btn-sm maint-filter-btn" data-status="Completed">Completed</button>
+            </div>
+
+            <div style="flex: 1; max-width: 300px;">
+              <input type="text" id="maintSearchInput" class="form-control" placeholder="Search equipment, asset code, mechanic...">
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Asset Code</th>
+                <th>Equipment / Machinery Name</th>
+                <th>Service Description</th>
+                <th>Scheduled Date</th>
+                <th>Status</th>
+                <th>Estimated Cost (₹)</th>
+                <th>Technician / Vendor</th>
+                <th>Sync Origin</th>
+                <th style="text-align: right;">Admin Action</th>
+              </tr>
+            </thead>
+            <tbody id="maintenanceTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      </main>
+
+      <!-- Footer -->
+      <footer style="background: var(--bg-surface); border-top: 1px solid var(--border-color); padding: 1rem 1.5rem; text-align: center; font-size: 0.75rem; color: var(--text-muted);">
+        Saravana Construction Management Enterprise &bull; Multi-Device Admin Protection Enabled &bull; Local Atomic Storage Database &bull; Production Certified
+      </footer>
+    </div> <!-- .app-content-wrapper -->
+  </div> <!-- #appView -->
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal 1: Log / Edit Purchase -->
+  <div class="modal-backdrop" id="modalExpense">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="expenseModalTitle">
+          <i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Log Daily Site Purchase
+        </h3>
+        <button class="modal-close" data-close="modalExpense">&times;</button>
+      </div>
+
+      <form id="formPurchase" enctype="multipart/form-data">
+        <div class="modal-body">
+          <input type="hidden" id="purchaseEditId">
+
+          <div class="form-row">
+            <div class="form-group" style="grid-column: span 1;">
+              <label class="form-label" for="purSiteId">Construction Site *</label>
+              <select id="purSiteId" class="form-control" required>
+                <!-- Populated dynamically with sites -->
+              </select>
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label" for="purVendor">Vendor / Contractor / Supplier Name *</label>
+              <input type="text" id="purVendor" class="form-control" placeholder="e.g. UltraTech Cement Agency" required>
+            </div>
+            <div class="form-group" style="grid-column: span 1;">
+              <label class="form-label" for="purCategory">Purpose / Category *</label>
+              <select id="purCategory" class="form-control" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="purAmount">Amount (₹) *</label>
+              <input type="number" id="purAmount" class="form-control" placeholder="0.00" step="0.01" min="0.01" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Payment Method *</label>
+              <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;">
+                <label style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.5rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer;">
+                  <input type="radio" name="purMethod" value="GPay" checked>
+                  <span style="color: #38bdf8; font-weight: 600;"><i class="fa-solid fa-mobile"></i> GPay</span>
+                </label>
+                <label style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.5rem; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer;">
+                  <input type="radio" name="purMethod" value="Cash">
+                  <span style="color: #4ade80; font-weight: 600;"><i class="fa-solid fa-money-bill-wave"></i> Cash</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="purDate">Purchase Date *</label>
+              <input type="date" id="purDate" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="purPayerName">Payer Details (Name / Role) *</label>
+              <input type="text" id="purPayerName" class="form-control" placeholder="e.g. Ramesh Kumar (Supervisor)" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="purPayerPhone">Payer Contact Number (Optional)</label>
+              <input type="text" id="purPayerPhone" class="form-control" placeholder="+91 98765 43210">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="purInvoiceNo">Invoice / Voucher #</label>
+              <input type="text" id="purInvoiceNo" class="form-control" placeholder="e.g. INV-2026-901">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="purReceiptFile">Receipt Photo / Invoice File Attachment (Optional)</label>
+            <input type="file" id="purReceiptFile" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf">
+            <div id="receiptFilePreview" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="purNotes">Custom Notes / Specific Item Descriptions</label>
+            <textarea id="purNotes" class="form-control" placeholder="Enter custom notes (e.g. 100 bags 53 grade cement for 4th floor columns)"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalExpense">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSavePurchase">
+            <i class="fa-solid fa-check"></i> Save Purchase
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Construction Site -->
+  <div class="modal-backdrop" id="modalSite">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="siteModalTitle">
+          <i class="fa-solid fa-building-circle-check" style="color: var(--primary);"></i> Add New Construction Site
+        </h3>
+        <button class="modal-close" data-close="modalSite">&times;</button>
+      </div>
+
+      <form id="formSite">
+        <div class="modal-body">
+          <input type="hidden" id="siteEditId">
+
+          <div class="form-group">
+            <label class="form-label" for="siteName">Construction Site / Project Name *</label>
+            <input type="text" id="siteName" class="form-control" placeholder="e.g. Saravana Skyline Heights - Tower C" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="siteAddress">Site Full Address / Location *</label>
+            <textarea id="siteAddress" class="form-control" rows="2" placeholder="e.g. Plot 42, Metro Expressway Junction, Phase 2, Chennai" required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="siteCode">Project / Site Code (Optional)</label>
+              <input type="text" id="siteCode" class="form-control" placeholder="e.g. SRV-TWR-C-2026">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="siteManager">Site In-Charge / Project Manager</label>
+              <input type="text" id="siteManager" class="form-control" placeholder="e.g. Er. Rajesh Varma">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="siteBudgetCap">Monthly Budget Allocation (₹)</label>
+              <input type="number" id="siteBudgetCap" class="form-control" placeholder="1500000" min="0" step="1000">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="siteStatus">Operational Status</label>
+              <select id="siteStatus" class="form-control">
+                <option value="Active" selected>Active / In Progress</option>
+                <option value="On Hold">On Hold / Paused</option>
+                <option value="Completed">Completed / Handed Over</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="siteNotes">Scope Description / Notes</label>
+            <input type="text" id="siteNotes" class="form-control" placeholder="e.g. 34-floor residential tower with underground parking">
+          </div>
+
+          <!-- Existing Sites List for Fast Editing -->
+          <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.875rem;">
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between;">
+              <span><i class="fa-solid fa-city" style="color: var(--primary);"></i> Registered Construction Sites</span>
+            </div>
+            <div id="siteModalList" style="max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.35rem;">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="display: flex; justify-content: space-between;">
+          <button type="button" id="btnDeleteSite" class="btn btn-danger btn-sm" style="display: none;">
+            <i class="fa-solid fa-trash"></i> Delete Site
+          </button>
+          <div style="display: flex; gap: 0.5rem; margin-left: auto;">
+            <button type="button" class="btn btn-secondary" data-close="modalSite">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnSaveSite">
+              <i class="fa-solid fa-save"></i> Save Site
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add / Edit Custom Category -->
+  <div class="modal-backdrop" id="modalCategory">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="catModalTitle">
+          <i class="fa-solid fa-tags" style="color: var(--primary);"></i> Add Custom Expense Category
+        </h3>
+        <button class="modal-close" data-close="modalCategory">&times;</button>
+      </div>
+
+      <form id="formCategory">
+        <div class="modal-body">
+          <input type="hidden" id="catEditId">
+
+          <div class="form-group">
+            <label class="form-label" for="catName">Category Name *</label>
+            <input type="text" id="catName" class="form-control" placeholder="e.g. Plumbing & Sanitary" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="catBudgetCap">Monthly Budget Allocation (₹) *</label>
+            <input type="number" id="catBudgetCap" class="form-control" placeholder="100000" min="0" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="catColor">Theme Color</label>
+              <input type="color" id="catColor" class="form-control" value="#3b82f6" style="height: 42px; padding: 2px;">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="catIcon">Icon Selector</label>
+              <select id="catIcon" class="form-control">
+                <option value="fa-cube">Cube / Materials</option>
+                <option value="fa-cubes-stacked">Steel / Stacks</option>
+                <option value="fa-trowel-bricks">Bricks & Masonry</option>
+                <option value="fa-bolt">Electrical & Wiring</option>
+                <option value="fa-faucet-drip">Plumbing</option>
+                <option value="fa-truck-front">Machinery & Vehicles</option>
+                <option value="fa-people-group">Labor & Wages</option>
+                <option value="fa-helmet-safety">Safety & PPE</option>
+                <option value="fa-tree">Landscaping / Garden</option>
+                <option value="fa-mug-hot">Refreshments & Misc</option>
+                <option value="fa-tag">General Tag</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="catDescription">Description / Scope</label>
+            <textarea id="catDescription" class="form-control" placeholder="Describe the materials or expenses covered under this category"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalCategory">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveCategory">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add / Edit Maintenance -->
+  <div class="modal-backdrop" id="modalMaintenance">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="maintModalTitle">
+          <i class="fa-solid fa-screwdriver-wrench" style="color: var(--primary);"></i> Equipment Service Log
+        </h3>
+        <button class="modal-close" data-close="modalMaintenance">&times;</button>
+      </div>
+
+      <form id="formMaintenance">
+        <div class="modal-body">
+          <input type="hidden" id="maintEditId">
+
+          <div class="form-row">
+            <div class="form-group" style="grid-column: span 2;">
+              <label class="form-label" for="maintEquipName">Equipment / Machine Name *</label>
+              <input type="text" id="maintEquipName" class="form-control" placeholder="e.g. JCB 3DX Excavator" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="maintAssetCode">Asset / Fleet Code</label>
+              <input type="text" id="maintAssetCode" class="form-control" placeholder="EQ-EXC-01">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="maintServiceType">Service / Maintenance Description *</label>
+            <input type="text" id="maintServiceType" class="form-control" placeholder="e.g. Engine Oil & Hydraulic Filter Replacement" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="maintDate">Scheduled Date *</label>
+              <input type="date" id="maintDate" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="maintStatus">Status *</label>
+              <select id="maintStatus" class="form-control" required>
+                <option value="Scheduled">Scheduled</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="maintCost">Estimated / Actual Cost (₹)</label>
+              <input type="number" id="maintCost" class="form-control" placeholder="0" min="0">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="maintTech">Technician / Workshop Provider</label>
+            <input type="text" id="maintTech" class="form-control" placeholder="e.g. Laxman Earthmovers & Engg">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="maintNotes">Service Notes / Remarks</label>
+            <textarea id="maintNotes" class="form-control" placeholder="Enter parts replaced, warranty or technician remarks"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalMaintenance">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Service Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Google Sheet Link Configuration -->
+  <div class="modal-backdrop" id="modalSheetUrl">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-brands fa-google-drive" style="color: #34d399;"></i> Google Sheet Integration Link
+        </h3>
+        <button class="modal-close" data-close="modalSheetUrl">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="gsConfigUrl">Google Sheet Published CSV / Web URL</label>
+          <input type="url" id="gsConfigUrl" class="form-control" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">
+            To publish: Open Google Sheet &rarr; File &rarr; Share &rarr; <strong>Publish to web</strong> &rarr; Select CSV format &rarr; Copy link.
+          </div>
+        </div>
+
+        <div style="padding: 0.875rem; background: var(--bg-card); border-radius: var(--radius-sm); font-size: 0.8125rem;">
+          <div style="font-weight: 700; margin-bottom: 0.35rem;">Expected Column Headers in Google Sheet:</div>
+          <code style="color: var(--primary);">Equipment Name, Asset Code, Service Description, Schedule Date, Status, Estimated Cost, Technician / Vendor</code>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalSheetUrl">Close</button>
+        <button type="button" class="btn btn-success" id="btnSaveSheetUrl">Save & Test Sync</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Multi-Device Sessions Manager -->
+  <div class="modal-backdrop" id="modalSessions">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-shield-halved" style="color: var(--secondary);"></i> Active Device Sessions
+        </h3>
+        <button class="modal-close" data-close="modalSessions">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1rem;">
+          The Admin account is actively logged in on the following devices. You can disconnect any single device or terminate all other devices remotely.
+        </p>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Device & OS</th>
+                <th>IP Address</th>
+                <th>Logged In</th>
+                <th>Last Active</th>
+                <th>Current Device</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="btnRevokeOtherSessions">
+          <i class="fa-solid fa-power-off"></i> Disconnect All Other Devices
+        </button>
+        <button type="button" class="btn btn-secondary" data-close="modalSessions">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Quality Assurance UI Error & Audit Logs Console -->
+  <div class="modal-backdrop" id="modalLogs">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-bug" style="color: var(--warning);"></i> System Diagnostic & UI Error Console
+        </h3>
+        <button class="modal-close" data-close="modalLogs">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm log-filter-btn active" data-level="ALL">All Logs</button>
+            <button class="btn btn-secondary btn-sm log-filter-btn" data-level="ERROR" style="color: #f87171;">Errors (<span id="logErrorCount">0</span>)</button>
+            <button class="btn btn-secondary btn-sm log-filter-btn" data-level="WARN" style="color: #fbbf24;">Warnings</button>
+            <button class="btn btn-secondary btn-sm log-filter-btn" data-level="INFO" style="color: #38bdf8;">Info</button>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btnClearLogs" class="btn btn-secondary btn-sm">Clear Logs</button>
+            <button id="btnExportLogs" class="btn btn-secondary btn-sm"><i class="fa-solid fa-download"></i> Download Report</button>
+          </div>
+        </div>
+
+        <div class="log-console" id="logConsoleOutput">
+          <!-- Dynamically populated log rows -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalLogs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Receipt Preview -->
+  <div class="modal-backdrop" id="modalReceipt">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-file-invoice"></i> Receipt / Invoice Document
+        </h3>
+        <button class="modal-close" data-close="modalReceipt">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: center;" id="receiptModalContent">
+        <!-- Rendered image or iframe -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modalReceipt">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: Admin Change Password -->
+  <div class="modal-backdrop" id="modalPassword">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-key" style="color: var(--primary);"></i> Admin Security Credentials
+        </h3>
+        <button class="modal-close" data-close="modalPassword">&times;</button>
+      </div>
+
+      <form id="formChangePassword">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="pwdCurrent">Current Password *</label>
+            <input type="password" id="pwdCurrent" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pwdNew">New Master Password *</label>
+            <input type="password" id="pwdNew" class="form-control" minlength="8" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pwdConfirm">Confirm New Password *</label>
+            <input type="password" id="pwdConfirm" class="form-control" minlength="8" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modalPassword">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script src="/js/app.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/sites.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/purchases.js"></script>
+  <script src="/js/categories.js"></script>
+  <script src="/js/export.js"></script>
+  <script src="/js/maintenance.js"></script>
+  <script src="/js/ui-logs.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Changelog
+
+## 2026-11-28
+- `ks/src/db/excelDb.js`, `ks/src/db/jsonDb.js`, `ks/server.js`, `ks/package.json`: Added missing Express entrypoint and `package.json`, repaired `node_modules` (`@fast-csv/format`), and replaced JSON file persistence with Excel workbook storage (`data/database.xlsx`) via `ExcelDatabase`.
+- `ks/public/index.html`, `ks/public/css/styles.css`, `ks/public/js/app.js`, `ks/public/js/auth.js`, `ks/public/js/dashboard.js`, `ks/public/js/export.js`, `ks/public/js/purchases.js`, `ks/public/js/categories.js`, `ks/public/js/maintenance.js`: Redesigned all views into a NoteAlert-inspired Modern Light Theme (Slate-50/White surfaces, Blue-Indigo primary accents, rounded-2xl cards, light-mode Chart.js/badges, and Excel XLSX sidebar storage badge), plus accessibility and responsive improvements.
